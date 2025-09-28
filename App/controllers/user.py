@@ -1,8 +1,8 @@
 from App.models import User
 from App.database import db
 
-def create_user(username, password):
-    newuser = User(username=username, password=password)
+def create_user(username, password, userType):
+    newuser = User(username=username, password=password, userType=userType)
     db.session.add(newuser)
     db.session.commit()
     return newuser
@@ -21,14 +21,17 @@ def get_all_users_json():
     users = get_all_users()
     if not users:
         return []
-    users = [user.get_json() for user in users]
-    return users
+    return [user.get_json() for user in users]
 
-def update_user(id, username):
+def update_user(id, username=None, password=None, userType=None):
     user = get_user(id)
     if user:
-        user.username = username
-        # user is already in the session; no need to re-add
+        if username:
+            user.username = username
+        if password:
+            user.set_password(password)
+        if userType:
+            user.userType = userType
         db.session.commit()
-        return True
+        return user
     return None
